@@ -24,6 +24,14 @@
     1台だけ動かす第一歩のイメージ
 
     (1)隣接リストを作る(map_data.connections は双方向なので、両側に追加)
+        データの形の例
+        graph = {
+            "hub": ["roof1", "corridorA"],
+            "roof1": ["hub", "roof2"],
+            "roof2": ["roof1", "tunnelB"],
+            "corridorA: ["hob", "tunnelB"],
+            "tunnelB": ["corridorA", "goal"],
+        }
     (2)移動コストを返す関数を作る
     (3)ターン数が最小になる経路を求める(重み付きの最短経路なので、ダイクストラ法)
     (4)経路を、ターンごとの動きに展開する
@@ -66,6 +74,12 @@ def shortest_path(map_data: MapData,
     path.reverse()
     return path
     '''
+
+    隣接リストを作った後、まず1台だけ経路を探す関数を作成した。
+    - 幅優先探索(BFS Breadth_First Search) の考え方で作成。
+    (1)どこから来たかを記録。
+    (2)新しいゾーンを見つけるたびに記録する。新しいゾーンかどうかはどこから来たかの記録に存在するかで確認できる。
+    (3)goalについたら、どこから来たかの記録をgoalからstartへとたどりつつリストにし、最後に逆順にする。
 ## Resources
 ### Usage of AI
 
