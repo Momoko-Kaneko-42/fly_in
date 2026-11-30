@@ -13,7 +13,6 @@ def find_path(map_data: MapData) -> list[str] | None:
 
     while queue:
         current = queue.popleft()
-
         if current == goal:
             break
 
@@ -21,8 +20,8 @@ def find_path(map_data: MapData) -> list[str] | None:
         for nxt in graph[current]:
             if nxt in came_from:
                 continue
-        came_from[nxt] = current
-        queue.append(nxt)
+            came_from[nxt] = current
+            queue.append(nxt)
 
     # goalに一度も着けなかったら
     if goal not in came_from:
