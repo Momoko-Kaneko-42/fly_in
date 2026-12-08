@@ -84,7 +84,14 @@ def shortest_path(map_data: MapData,
 
     移動コストの前に、経路を出力する関数（経路のリストを要件の形式に整えて出力）を作成。
     
-
+### Data Architecture
+| 変数 |	管理するもの |
+| --- | --- |
+| paths |	ドローンごとの経路 |
+| positions | 経路上の現在位置 |
+| moving |	移動完了までの残りターン |
+| zone_counts	| ゾーンごとの使用台数 |
+| link_counts	| 接続路ごとの使用台数 |
 ## Resources
 ### Usage of AI
 
