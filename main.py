@@ -6,7 +6,7 @@ from run_single_drone import run_single_drone
 
 def  main() -> None:
     try:
-        map_data = parse_file("/home/mkaneko/project/fly_in_test/maps/medium/02_circular_loop.txt")
+        map_data = parse_file("Cursus/fly_in_test/maps/easy/linear_path.txt")
         graph = build_graph(map_data)
         path = find_path(map_data)
     except ParseError as e:

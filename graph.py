@@ -28,19 +28,22 @@ def is_reachable(map_data: MapData) -> bool:
     経路探索の前に「startからendへ行けるか」を確認し、明確に報告する
     """
 
-    neighbors: dict[str, list[str]] = {name: [] for name in map_data.zones}
-    for c in map_data.connections:
-        neighbors[c.zone_a].append(c.zone_b)
-        neighbors[c.zone_b].append(c.zone_a)  # 双方向なので両側に追加
+    # neighbors: dict[str, list[str]] = {name: [] for name in map_data.zones}
+    # for c in map_data.connections:
+        # neighbors[c.zone_a].append(c.zone_b)
+        # neighbors[c.zone_b].append(c.zone_a)  # 双方向なので両側に追加
 
+    graph = build_graph(map_data)
     visited = {map_data.start}
     queue = deque([map_data.start])
     while queue:
         current = queue.popleft()
         if current == map_data.end:
             return True
-        for nxt in neighbors[current]:
-            if nxt in visited or map_data.zones[nxt].zone_type == "blocked":
+        # for nxt in neighbors[current]:
+        for nxt in graph[current]:
+            # if nxt in visited or map_data.zones[nxt].zone_type == "blocked":
+            if nxt in visited:
                 continue  # 訪問済み、または通れないゾーンは飛ばす
             visited.add(nxt)
             queue.append(nxt)
