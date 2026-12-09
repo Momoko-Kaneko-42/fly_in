@@ -41,10 +41,13 @@
 import heapq
 
 (2)移動コストの計算
+’’’
 def move_cost(zone: Zone) -> int:
     return 2 if zone.zone_type == "restricted" else 1
+’’’
 
 (3)最短経路
+’’’
 def shortest_path(map_data: MapData,
                   neighbors: dict[str, list[str]]) -> list[str] | None:
     start, end = map_data.start, map_data.end
@@ -73,17 +76,21 @@ def shortest_path(map_data: MapData,
         path.append(prev[path[-1]])
     path.reverse()
     return path
-    '''
+'''
 
     隣接リストを作った後、まず1台だけ経路を探す関数を作成した。
     - 幅優先探索(BFS Breadth_First Search) の考え方で作成。
     (1)どこから来たかを記録。
     (2)新しいゾーンを見つけるたびに記録する。新しいゾーンかどうかはどこから来たかの記録に存在するかで確認できる。
     (3)goalについたら、どこから来たかの記録をgoalからstartへとたどりつつリストにし、最後に逆順にする。
-    注意点・find_path が返す最短経路は、「何ターンで着くか」で最短とは限りません。 今のBFSは、ゾーンの数が少ない経路を探します。制限ゾーンを通る近道より、普通のゾーンだけを通る遠回りのほうが速い場合がある。
+    注意点・find_path が返す最短経路は、「何ターンで着くか」で最短とは限らない。
+    今のBFSは、ゾーンの数が少ない経路を探します。
+    制限ゾーンを通る近道より、普通のゾーンだけを通る遠回りのほうが速い場合がある。
 
     移動コストの前に、経路を出力する関数（経路のリストを要件の形式に整えて出力）を作成。
-    
+
+    ここまで作った後、単純に最短経路を求めることと、この課題の、複数のドローンが全体で最小ターンでゴールすることとは違うこと、各ゾーンに収容できる台数や接続路にいてもいいだ台数の条件をどのように管理するか考えた。    
+
 ### Data Architecture
 | 変数 |	管理するもの |
 | --- | --- |
@@ -92,6 +99,25 @@ def shortest_path(map_data: MapData,
 | moving |	移動完了までの残りターン |
 | zone_counts	| ゾーンごとの使用台数 |
 | link_counts	| 接続路ごとの使用台数 |
+
+どの処理が、どのデータを変更するのかを明確にする必要があった。
+
+例として、ドローン１がAからBへ移動する場合、
+実際の移動処理の中で、データの確認と更新をする手順は以下の通りである。
+(1)pathsとpositionsから、次の移動先Bを調べる。
+(2)movingですでに移動中ではないかを確認する。
+(3)zone_countsでBに空きがないか確認。
+(4)link_countsでA-B間で空きがあるか確認。
+(5)移動可能ならBを予約
+(6)A-B間の使用数を増やす。
+(7)Aの収容数を減らす。
+(8)movingを更新
+(9)移動完了後、A-B間の使用数を減らし、positionsを進める。
+
+(1)~(8)をstart_move()
+(9)をfinish_move()
+として、処理を分けることにし、複数ドローンのシミュレーションでも、一台ずつ同じ処理を呼び出せるようにしようと考えた。
+
 ## Resources
 ### Usage of AI
 

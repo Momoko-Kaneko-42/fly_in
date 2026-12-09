@@ -1,14 +1,15 @@
 import sys
 from parse_map import ParseError, parse_file
 from graph import build_graph, is_reachable
-from find_path import find_path
+from find_path import find_path, find_paths
 from run_single_drone import run_single_drone
 
 def  main() -> None:
     try:
-        map_data = parse_file("Cursus/fly_in_test/maps/easy/linear_path.txt")
+        map_data = parse_file("linear_path.txt")
         graph = build_graph(map_data)
         path = find_path(map_data)
+        paths = find_paths(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
@@ -25,6 +26,8 @@ def  main() -> None:
         print("Error: no path from start to goal", file=sys.stderr)
         sys.exit(1)
     print(path)
+    print()
+    print(paths)
     print()
     for line in run_single_drone(path, map_data):
         print(line)
