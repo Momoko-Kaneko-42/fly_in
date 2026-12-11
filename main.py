@@ -7,15 +7,11 @@ from run_drones import init_positions, init_zone_counts,init_moving,init_link_co
 
 def  main() -> None:
     try:
-        map_data = parse_file("linear_path.txt")
+        map_data = parse_file("02_capacity_hell.txt")
         graph = build_graph(map_data)
         path = find_path(map_data)
         paths = find_paths(map_data)
-        # positions = init_positions(paths)
-        # zone_counts = init_zone_counts(paths, map_data)
-        # moving = init_moving(paths)
-        # link_counts = init_link_counts(map_data)
-        run_drones(path, map_data)
+        run_drones(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

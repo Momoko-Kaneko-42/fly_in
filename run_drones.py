@@ -12,7 +12,7 @@ def init_positions(paths: dict[int, list[str]]) -> dict[int, int]:
     return positions
 
 # zone_countを初期化
-def init_zone_counts(paths: dict[int, list[str]], map_data: MapData) -> dict[int, int]:
+def init_zone_counts(paths: dict[int, list[str]], map_data: MapData) -> dict[str, int]:
     zone_counts: dict[str, int] = {}
     for zone_name in map_data.zones:
         zone_counts[zone_name] = 0
@@ -39,6 +39,7 @@ def init_link_counts(map_data: MapData) -> dict[tuple[str, str], int]:
         link_counts[link] = 0
 
     return link_counts
+
 
 # (zone_a, zone_b)の接続路の最大容量を取得する関数
 def get_link_capacity(zone_a: str, zone_b: str, map_data: MapData) -> int | None:
@@ -131,7 +132,8 @@ def finish_move(
     turn_output.append(f"D{drone_id}-{next_zone}")
 
 
-def run_drones(path: list[str], map_data: MapData) -> None:
+
+def run_drones(map_data: MapData) -> None:
     # find_pathsを使って、各ドローンの移動経路を取得
     paths = find_paths(map_data)
     if paths is None:
