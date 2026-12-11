@@ -53,7 +53,7 @@ def find_paths(map_data: MapData) -> dict[int, list[str]] | None:
     queue: list[tuple[int, str]] = [(0, start)]
 
     # came_fromの初期化
-    came_from: dict[str, str | None] = {start: None}
+    came_from: dict[str, list[str] | None] = {start: None}
 
     # ダイクストラ法で最短経路を探索
     while queue:
