@@ -3,10 +3,11 @@ from graph import build_graph
 from find_path import find_paths, find_path
 
 # positionsを初期化。
-def init_positions(paths: dict[int, list[str]]) -> dict[int, int]:
+def init_positions(map_data: MapData) -> dict[int, int]:
+    # positions: dict[int, int] = {}
     positions: dict[int, int] = {}
-
-    for drone_id in paths:
+    
+    for drone_id in range(1, map_data.nb_drones + 1):
         positions[drone_id] = 0
 
     return positions
@@ -22,10 +23,10 @@ def init_zone_counts(paths: dict[int, list[str]], map_data: MapData) -> dict[str
     return zone_counts
 
 # movingを初期化
-def init_moving(paths: dict[int, list[str]]) -> dict[int, int]:
+def init_moving(map_data: MapData) -> dict[int, int]:
     moving: dict[int, int] = {}
 
-    for drone_id in paths:
+    for drone_id in range(1, map_data.nb_drones + 1):
         moving[drone_id] = 0
 
     return moving
@@ -61,6 +62,10 @@ def start_move(
 ):
 # そのドローンがすでに移動中ではないこと
 # すでに経路の最後のゾーンに到着していないこと
+    print("drone_id:", drone_id)
+    print("moving keys:", moving.keys())
+    print("positions keys:", positions.keys())
+    print("paths keys:", paths.keys())
     if moving[drone_id] > 0 or positions[drone_id] >= len(paths[drone_id]) - 1:
         return
     # 移動可能か確認
@@ -142,9 +147,9 @@ def run_drones(map_data: MapData) -> None:
 
     # シミュレーションに必要なデータを初期化。
     # positions = {i: 0 for i in range(1, map_data.nb_drones + 1)}
-    positions = init_positions(paths)
+    positions = init_positions(map_data)
     zone_counts = init_zone_counts(paths, map_data)
-    moving = init_moving(paths)
+    moving = init_moving(map_data)
     link_counts = init_link_counts(map_data)
 
     # １度に全てのドローンを動かす。ループ
@@ -152,12 +157,13 @@ def run_drones(map_data: MapData) -> None:
         pos < len(paths[drone_id]) - 1
         for drone_id, pos in positions.items()
     ):
-
+        print("moving:", moving)
+        print("nb_drones:", map_data.nb_drones)
         not_moving = [
             drone_id 
-            for drone_id in range(1, map_data.nb_drones + 1) 
-            if moving[drone_id] == 0
-        ]
+            for drone_id in range(1, map_data.nb_drones + 1)
+                if moving[drone_id] == 0
+            ]
 
         turn_output: list[str] = []
 

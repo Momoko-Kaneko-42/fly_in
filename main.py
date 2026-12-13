@@ -9,8 +9,8 @@ def  main() -> None:
     try:
         map_data = parse_file("02_capacity_hell.txt")
         graph = build_graph(map_data)
-        path = find_path(map_data)
-        paths = find_paths(map_data)
+        # path = find_path(map_data)
+        # paths = find_paths(map_data)
         run_drones(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)

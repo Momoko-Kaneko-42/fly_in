@@ -1,5 +1,5 @@
 from collections import deque
-from collections import heapq
+import heapq
 from parse_map import MapData
 from graph import build_graph
 
@@ -41,7 +41,7 @@ def get_movement_cost(zone: Zone) -> int:
         return 2
     return 1
 
-def find_paths(map_data: MapData) -> dict[int, list[str]] | None:
+def find_paths(map_data: MapData) -> dict[int,list[str]] | None:
     # graphを作る
     graph: dict[str, list[str]] = build_graph(map_data)
     start, goal = map_data.start, map_data.end
@@ -53,7 +53,7 @@ def find_paths(map_data: MapData) -> dict[int, list[str]] | None:
     queue: list[tuple[int, str]] = [(0, start)]
 
     # came_fromの初期化
-    came_from: dict[str, list[str] | None] = {start: None}
+    came_from: dict[str, list[str]] = {name: [] for name in graph}
 
     # ダイクストラ法で最短経路を探索
     while queue:
@@ -61,35 +61,43 @@ def find_paths(map_data: MapData) -> dict[int, list[str]] | None:
         if current_cost > distance[current_zone]:
             continue  # すでにより短い経路が見つかっている場合はスキップ
     
-        if current_zone == goal:
+        # goalに到達したら探索ループを終了
+        if current_zone == goal and current_cost == distance[goal]:
             break
 
         for next_zone in graph[current_zone]:
             movement_cost = get_movement_cost(map_data.zones[next_zone])
             new_cost = current_cost + movement_cost
    
-
+            # 今までより小さいコストで到達できたら新しい親に置き換える
             if new_cost < distance[next_zone]:
                 distance[next_zone] = new_cost
-                came_from[next_zone] = current_zone
+                came_from[next_zone] = [current_zone]
                 heapq.heappush(queue, (new_cost, next_zone))
-
-    # goalに一度も着けなかったら
-    if goal not in came_from:
-        return None 
+            # 今までと同じコストで到達できたら、新しい親を追加する
+            elif new_cost == distance[next_zone]:
+                came_from[next_zone].append(current_zone)
     
-# def find_paths(map_data: MapData) -> dict[int, list[str]] | None:
-#     path = find_path(map_data)
+    
+    # goalに一度も着けなかったら関数そのものを終了する。
+    if distance[goal] == float('inf'):
+        return None
 
-#     if path is None:
-#         return None
+    # goalまでの最短経路を復元する
+    all_paths: dict[int, list[str] | None ] = {}
+    def build_paths(node: str, path: list[str]) -> None:
+        path.append(node)
+        print(f"Current path: {path}")  # デバッグ用の出力
+        
+        if node == start:
+            drone_id = len(all_paths) + 1
+            all_paths[drone_id] = path[::-1]
+        else:
+            for parent in came_from[node]:
+                build_paths(parent, path)
 
-#     paths: dict[int, list[str]] = {}
+        path.pop()
+        print(f"Backtracking from {node}, current path: {path}")  # デバッグ用の出力
+    build_paths(goal, [])
 
-#     for drone_id in range(1, map_data.nb_drones + 1):
-#         paths[drone_id] = path.copy()
-
-#     return paths
-
-#     # paths[drone_id] = path.copy()これはそれぞれ独立したリストになる。いまの段階では全てのドローンが同じ経路を進むようにして、複数台の経路を管理するための入れ物pathsを作っている。
-#     # 今後条件を加えてドローンごとの経路を作る。
+    return all_paths
