@@ -66,7 +66,7 @@ def find_paths(map_data: MapData) -> dict[int,list[str]] | None:
         if current_cost > distance[current_zone]:
             continue  # すでにより短い経路が見つかっている場合はスキップ
     
-        # goalに到達したら探索ループを終了
+        # goalに到達し、ゴールまでのコストと今のコストが同じであれば？探索ループを終了
         if current_zone == goal and current_cost == distance[goal]:
             break
 
