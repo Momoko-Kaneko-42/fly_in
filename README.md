@@ -12,15 +12,15 @@
 どの経路をどのドローンに使わせると全員が最も早く到着するかという最適化問題を解決し、シミュレーションの視覚的なフィードバックを提供する。
 
 ## Instruction
-１．　与えられたmap.txtを１行ずつ読み、コメントや空行を飛ばし、種別ごとの生のdicrへ変換する。エラー時は行番号付きで例外を出す。
-２．　１．のデータの意味のチェックを行う。
+1. 　与えられたmap.txtを１行ずつ読み、コメントや空行を飛ばし、種別ごとの生のdicrへ変換する。エラー時は行番号付きで例外を出す。
+2. 　１．のデータの意味のチェックを行う。
     ・ゾーン名の重複
     ・start/endが一つずつか
     ・connectionの両端が存在するか
     ・同じ接続の重複
     ・max_drones/ max_link_capability/ nb_dronesが正の値か
-３．　グラフ構造用にデータを整形する。
-４．　まずは１台だけ動くようにする。
+3. 　グラフ構造用にデータを整形する。
+4. 　まずは１台だけ動くようにする。
     1台だけ動かす第一歩のイメージ
 
     (1)隣接リストを作る(map_data.connections は双方向なので、両側に追加)
@@ -36,48 +36,6 @@
     (3)ターン数が最小になる経路を求める(重み付きの最短経路なので、ダイクストラ法)
     (4)経路を、ターンごとの動きに展開する
 
-2と3はこんな形になります。
-'''
-import heapq
-
-(2)移動コストの計算
-’’’
-def move_cost(zone: Zone) -> int:
-    return 2 if zone.zone_type == "restricted" else 1
-’’’
-
-(3)最短経路
-’’’
-def shortest_path(map_data: MapData,
-                  neighbors: dict[str, list[str]]) -> list[str] | None:
-    start, end = map_data.start, map_data.end
-    dist = {start: 0}
-    prev: dict[str, str] = {}
-    heap = [(0, start)]  # (ここまでのターン数, ゾーン名)
-    while heap:
-        d, current = heapq.heappop(heap)
-        if d > dist[current]:
-            continue  # 古い情報なので無視
-        if current == end:
-            break
-        for nxt in neighbors[current]:
-            zone = map_data.zones[nxt]
-            if zone.zone_type == "blocked":
-                continue
-            nd = d + move_cost(zone)
-            if nd < dist.get(nxt, float("inf")):
-                dist[nxt] = nd
-                prev[nxt] = current
-                heapq.heappush(heap, (nd, nxt))
-    if end not in dist:
-        return None  # 到達不能
-    path = [end]
-    while path[-1] != start:
-        path.append(prev[path[-1]])
-    path.reverse()
-    return path
-'''
-
     隣接リストを作った後、まず1台だけ経路を探す関数を作成した。
     - 幅優先探索(BFS Breadth_First Search) の考え方で作成。
     (1)どこから来たかを記録。
@@ -89,8 +47,10 @@ def shortest_path(map_data: MapData,
 
     移動コストの前に、経路を出力する関数（経路のリストを要件の形式に整えて出力）を作成。
 
-    ここまで作った後、単純に最短経路を求めることと、この課題の、複数のドローンが全体で最小ターンでゴールすることとは違うこと、各ゾーンに収容できる台数や接続路にいてもいいだ台数の条件をどのように管理するか考えた。    
+    コストが同じ経路であれば幅優先探索でも良いが、ゾーンによって、コストが異なるため、ダイクストラ法で再度探索するよう修正を行った。
 
+ 5. 次に複数のドローンを動かすように変更しようと、まずは単一経路しかないリストから、複数台のドローンの経路の辞書に割り当てたのちに、ドローンを動かす関数(run_drones())を実行した。 ここで、問題が発生。最短経路が１つしかないが、迂回路を使う方が全体のターン数が少なくなるものが出てきた。つまり最短経路以外も候補として取得する必要があると考えた。
+ 6. 
 ### Data Architecture
 | 変数 |	管理するもの |
 | --- | --- |

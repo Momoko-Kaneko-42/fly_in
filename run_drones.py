@@ -13,7 +13,7 @@ def init_positions(map_data: MapData) -> dict[int, int]:
     return positions
 
 # zone_countを初期化
-def init_zone_counts(paths: dict[int, list[str]], map_data: MapData) -> dict[str, int]:
+def init_zone_counts(map_data: MapData) -> dict[str, int]:
     zone_counts: dict[str, int] = {}
     for zone_name in map_data.zones:
         zone_counts[zone_name] = 0
@@ -62,21 +62,12 @@ def start_move(
 ):
 # そのドローンがすでに移動中ではないこと
 # すでに経路の最後のゾーンに到着していないこと
-    print("drone_id:", drone_id)
-    print("moving keys:", moving.keys())
-    print("positions keys:", positions.keys())
-    print("paths keys:", paths.keys())
     if moving[drone_id] > 0 or positions[drone_id] >= len(paths[drone_id]) - 1:
         return
     # 移動可能か確認
     # 現在地と次の移動先の情報を取得
     current_zone = paths[drone_id][positions[drone_id]]
     next_zone = paths[drone_id][positions[drone_id] + 1]
-
-    # print(
-    # f"DEBUG: {next_zone}, "
-    # f"type={map_data.zones[next_zone].zone_type}"
-    # )
 
     # pathの次のゾーンの空き容量をみる
     capacity = map_data.zones[next_zone].max_drones
@@ -137,18 +128,30 @@ def finish_move(
     turn_output.append(f"D{drone_id}-{next_zone}")
 
 
+def assign_paths(
+    all_paths: list[list[str]], nb_drones: int
+) -> dict[int, list[str]]:
+    paths: dict[int, list[str]] = {}
+    for drone_id in range(1, nb_drones + 1):
+        path_index = (drone_id - 1) % len(all_paths)  # 経路のインデックスを計算
+        paths[drone_id] = all_paths[path_index]
+        # 経路が見つからなかった場合は空のリストを割り当てなくていいのかな？
+    return paths
 
 def run_drones(map_data: MapData) -> None:
     # find_pathsを使って、各ドローンの移動経路を取得
-    paths = find_paths(map_data)
-    if paths is None:
+    all_paths = find_paths(map_data)
+    if all_paths is None:
         print("No paths found for the drones.")
         return
 
+    paths = assign_paths(all_paths, map_data.nb_drones)
+    print("all_paths:", all_paths)
+    print("assigned paths:", paths)
     # シミュレーションに必要なデータを初期化。
     # positions = {i: 0 for i in range(1, map_data.nb_drones + 1)}
     positions = init_positions(map_data)
-    zone_counts = init_zone_counts(paths, map_data)
+    zone_counts = init_zone_counts(map_data)
     moving = init_moving(map_data)
     link_counts = init_link_counts(map_data)
 
@@ -157,8 +160,7 @@ def run_drones(map_data: MapData) -> None:
         pos < len(paths[drone_id]) - 1
         for drone_id, pos in positions.items()
     ):
-        print("moving:", moving)
-        print("nb_drones:", map_data.nb_drones)
+
         not_moving = [
             drone_id 
             for drone_id in range(1, map_data.nb_drones + 1)

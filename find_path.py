@@ -1,6 +1,6 @@
 from collections import deque
 import heapq
-from parse_map import MapData
+from parse_map import MapData, Zone
 from graph import build_graph
 
 def find_path(map_data: MapData) -> list[str] | None:
@@ -58,6 +58,11 @@ def find_paths(map_data: MapData) -> dict[int,list[str]] | None:
     # ダイクストラ法で最短経路を探索
     while queue:
         current_cost, current_zone = heapq.heappop(queue)
+        
+        # goalまでの最短コストより大きくなったところで終了
+        if current_cost > distance[goal]:
+            break
+
         if current_cost > distance[current_zone]:
             continue  # すでにより短い経路が見つかっている場合はスキップ
     
@@ -84,20 +89,22 @@ def find_paths(map_data: MapData) -> dict[int,list[str]] | None:
         return None
 
     # goalまでの最短経路を復元する
-    all_paths: dict[int, list[str] | None ] = {}
+    # all_paths: dict[int, list[str] | None ] = {}
+    all_paths: list[list[str]] =  []
     def build_paths(node: str, path: list[str]) -> None:
         path.append(node)
-        print(f"Current path: {path}")  # デバッグ用の出力
         
         if node == start:
-            drone_id = len(all_paths) + 1
-            all_paths[drone_id] = path[::-1]
+            # drone_id = len(all_paths) + 1
+            # all_paths[drone_id] = path[::-1]
+            all_paths.append(path[::-1])
         else:
             for parent in came_from[node]:
                 build_paths(parent, path)
 
         path.pop()
-        print(f"Backtracking from {node}, current path: {path}")  # デバッグ用の出力
+
     build_paths(goal, [])
 
+    print(f"all_paths: {all_paths}")  # デバッグ用に追加
     return all_paths

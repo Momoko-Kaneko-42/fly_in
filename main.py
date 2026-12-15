@@ -7,10 +7,8 @@ from run_drones import init_positions, init_zone_counts,init_moving,init_link_co
 
 def  main() -> None:
     try:
-        map_data = parse_file("02_capacity_hell.txt")
+        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/hard/02_capacity_hell.txt")
         graph = build_graph(map_data)
-        # path = find_path(map_data)
-        # paths = find_paths(map_data)
         run_drones(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)
@@ -19,22 +17,6 @@ def  main() -> None:
         print(f"Error: cannot read file: {e}", file=sys.stderr)
         sys.exit(1)
 
-
-    # print(map_data)
-    # print()
-    # print(graph)
-    # print()
-    # if path is None:
-    #     print("Error: no path from start to goal", file=sys.stderr)
-    #     sys.exit(1)
-    # print(path)
-    # print()
-    # print(paths)
-    # print()
-
-    # for line in run_single_drone(path, map_data):
-    #     print(line)
-    # print(is_reachable(map_data))
 
 if __name__ == "__main__":
     main()
