@@ -1,6 +1,7 @@
 from parse_map import MapData
 from graph import build_graph
 from find_path import find_paths, find_path
+from display import colorize, display_turn
 
 # positionsを初期化。
 def init_positions(map_data: MapData) -> dict[int, int]:
@@ -138,7 +139,7 @@ def assign_paths(
         # 経路が見つからなかった場合は空のリストを割り当てなくていいのかな？
     return paths
 
-def run_drones(map_data: MapData) -> None:
+def run_drones(map_data: MapData) -> list[list[str]]:
     # find_pathsを使って、各ドローンの移動経路を取得
     all_paths = find_paths(map_data)
     if all_paths is None:
@@ -146,8 +147,8 @@ def run_drones(map_data: MapData) -> None:
         return
 
     paths = assign_paths(all_paths, map_data.nb_drones)
-    print("all_paths:", all_paths)
-    print("assigned paths:", paths)
+    turn_outputs: list[list[str]] = []
+
     # シミュレーションに必要なデータを初期化。
     # positions = {i: 0 for i in range(1, map_data.nb_drones + 1)}
     positions = init_positions(map_data)
@@ -186,5 +187,9 @@ def run_drones(map_data: MapData) -> None:
                 link_counts, drone_id, paths, map_data, turn_output        
                 )
 
+        turn_outputs.append(turn_output)
         # そのターンの移動を1行にまとめる
-        print(" ".join(turn_output))
+        # print(" ".join(turn_output))
+        display_turn(turn_output, map_data.zones)
+
+    return turn_outputs

@@ -56,3 +56,23 @@ def is_reachable(map_data: MapData) -> bool:
             visited.add(nxt)
             queue.append(nxt)
     return False
+
+
+26/12/16現在のディレクトリ構成
+.
+├── README.md
+├── __pycache__
+│   ├── find_path.cpython-315.pyc
+│   ├── graph.cpython-315.pyc
+│   ├── parse_map.cpython-315.pyc
+│   ├── run_drones.cpython-315.pyc
+│   └── run_single_drone.cpython-315.pyc
+├── find_path.py
+├── find_path_before.py
+├── graph.py
+├── main.py
+├── parse_map.py
+├── run_drones.py
+├── run_drones1210.py
+├── run_single_drone.py
+└── test.txt
