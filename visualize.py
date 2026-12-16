@@ -1,0 +1,18 @@
+import sys
+from parse_map import parse_file, ParseError
+from draw_map import draw_map
+
+
+def main() -> None:
+    try:
+        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/medium/03_priority_puzzle.txt")
+        draw_map(map_data)
+    except ParseError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+    except OSError as e:
+        print(f"Error: cannot read file: {e}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
