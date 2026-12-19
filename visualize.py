@@ -5,7 +5,7 @@ from draw_map import draw_map
 
 def main() -> None:
     try:
-        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/medium/03_priority_puzzle.txt")
+        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/challenger/01_the_impossible_dream.txt")
         draw_map(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)

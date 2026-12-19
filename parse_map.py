@@ -5,6 +5,26 @@ from collections import deque
 ZONE_KEYS = {"zone", "color", "max_drones"}
 LINK_KEYS = {"max_link_capacity"}
 
+ALLOWED_COLORS: set[str] = {
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "crimson",
+    "brown",
+    "gold",
+    "maroon",
+    "orange",
+    "purple",
+    "rainbow",
+    "black",
+    "darkred",
+    "violet",
+}
+
 @dataclass
 class Zone:
     """mapファイルのhubの情報
@@ -139,6 +159,11 @@ def parse_zone(rest: str, line_no: int, is_endpoint: bool = False) -> Zone:
     zone_type = meta.get("zone", "normal")
     if zone_type not in ZONE_TYPES:
         raise ParseError(line_no, f"unknown zone type: {zone_type!r}")
+    
+    color = meta.get("color")
+    if color is not None and color not in ALLOWED_COLORS:
+        raise ParseError(line_no, f"unknown color: {color!r}")
+    
     max_drones: int | None = None  # start / end は上限なし(指定があっても無視)
     if not is_endpoint:
         max_drones = parse_int(meta.get("max_drones", "1"), "max_drones", line_no)
@@ -146,7 +171,7 @@ def parse_zone(rest: str, line_no: int, is_endpoint: bool = False) -> Zone:
             raise ParseError(line_no, "max_drones must be positive")
     return Zone(
         name, parse_int(x, "x", line_no), parse_int(y, "y", line_no),
-        zone_type, meta.get("color"), max_drones, line_no,
+        zone_type, color, max_drones, line_no,
     )
 
 
