@@ -1,5 +1,6 @@
 import tkinter as tk
 from parse_map import MapData
+from find_path import find_paths
 
 TK_COLORS = {
     "red": "red",
@@ -23,7 +24,7 @@ def interpolate(
     x = start[0] + (end[0] - start[0]) * t
     y = start[1] + (end[1] - start[1]) * t
 
-    return x, y
+    return (x, y)
 
 def draw_map(map_data: MapData) -> None:
     # window
@@ -123,76 +124,72 @@ def draw_map(map_data: MapData) -> None:
 
     drone_radius = 8
 
-    drone_id = canvas.create_oval(
-        drone_x - drone_radius,
-        drone_y - drone_radius,
-        drone_x + drone_radius,
-        drone_y + drone_radius,
-        fill="blue",
-        outline="black"
-    )
+    drone_canvas_ids: dict[int,tuple[int, int]] = {}
+    for d in range(1, map_data.nb_drones + 1):
+        drone_id = canvas.create_oval(
+            drone_x - drone_radius,
+            drone_y - drone_radius,
+            drone_x + drone_radius,
+            drone_y + drone_radius,
+            fill="blue",
+            outline="black"
+        )
 
-    drone_number_id = canvas.create_text(
-        drone_x,
-        drone_y,
-        text="1",
-        fill="white",
-        font=("Arial", 9, "bold")
-    )
+        drone_number_id = canvas.create_text(
+            drone_x,
+            drone_y,
+            text="1",
+            fill="white",
+            font=("Arial", 9, "bold")
+        )
 
-    path = [
-        map_data.start,
-        "gate_hell1",
-        "gate_hell2",
-        map_data.end
-    ]
+        drone_canvas_ids[d] = (drone_id, drone_number_id)
+    
 
+    paths = find_paths(map_data)
+    path = paths[1]
 
-    def move_drone(path, position, step):
-#         1. 現在の区間の始点と終点の座標を取得する。
+    steps = 42
+
+    def move_drone(drone_number,path, position, step):
+        drone_canvas_id, drone_number_canvas_id = drone_canvas_ids[drone_number]
+
+        # Get the current and next zones
         current_zone = map_data.zones[path[position]]
-        current_x = (current_zone.x - min_x) * scale + 75
-        current_y = (current_zone.y - min.x) * scale + 75
-
-        # Get the next zone
         next_zone = map_data.zones[path[position + 1]]
 
+        current_x = (current_zone.x - min_x) * scale + 75
+        current_y = (current_zone.y - min_y) * scale + 75
         next_x = (next_zone.x - min_x) * scale + 75
         next_y = (next_zone.y - min_y) * scale + 75
-        
-        # 2. t = step / steps で進み具合を計算する。
-        t = step / steps
 
-        # 3. interpolate() で今回表示する座標を計算する。
-        if t == 1:
-            position += 1
-            step = 0
-        elif step < steps:
-        # 4. canvas.coords() でドローンと番号を移動する。
-        # 5. step += 1 して、次の描画を after() で予約する。
-        
-        
+        if step <= steps:
+            t = step / steps
 
+            x, y = interpolate(
+                (current_x, current_y),
+                (next_x, next_y),
+                t
+            )
 
-        # Move the drone
-        canvas.coords(
-            drone_id,
-            next_x - drone_radius,
-            next_y - drone_radius,
-            next_x + drone_radius,
-            next_y + drone_radius
-        )
+            # Move the drone
+            canvas.coords(
+                drone_id,
+                x - drone_radius,
+                y - drone_radius,
+                x + drone_radius,
+                y + drone_radius
+            )
 
-        # Move the drone number
-        canvas.coords(
-            drone_number_id,
-            next_x,
-            next_y
-        )
-        # Schedule the next movement
-        if position + 1 < len(path) - 1:
-            canvas.after(1000, move_drone, path, position + 1)
+            # Move the drone number
+            canvas.coords(drone_number_id, x, y)
 
-    canvas.after(1000, move_drone, path, 0)    
+            if step < steps:
+                canvas.after(10, move_drone, path, position, step + 1)
+
+            elif position + 1 < len(path) - 1:
+                canvas.after(10, move_drone, path, position + 1, 0)
+
+    canvas.after(1000, move_drone, path, 0, 0)    
     # display the window and waiting for operation
     root.mainloop()
