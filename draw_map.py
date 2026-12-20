@@ -1,5 +1,5 @@
 import tkinter as tk
-from parse_map import MapData
+from parse_map import MapData, Zone
 from find_path import find_paths
 
 TK_COLORS = {
@@ -16,6 +16,15 @@ TK_COLORS = {
     "violet": "violet",
 }
 
+RAINBOW_COLORS = [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "purple"
+]
+
 # 移動する座標の計算をする。
 def interpolate(
         start: tuple[float, float], 
@@ -26,7 +35,8 @@ def interpolate(
 
     return (x, y)
 
-def draw_map(map_data: MapData) -> None:
+
+def draw_map(map_data: MapData, paths:dict[int, list[str]]) -> None:
     # window
     root = tk.Tk() 
     root.title("fly_in Map")
@@ -76,6 +86,8 @@ def draw_map(map_data: MapData) -> None:
 
     radius = max(10, min(30, 25 * scale / 100))
 
+    steps = 42
+
     for connection in map_data.connections:
         zone_a = map_data.zones[connection.zone_a]
         zone_b = map_data.zones[connection.zone_b]
@@ -95,14 +107,28 @@ def draw_map(map_data: MapData) -> None:
         center_x = (zone.x - min_x) * scale + 75
         center_y = (zone.y - min_y) * scale + 75
     
-        tk_color = TK_COLORS.get(zone.color, "gray")
-        canvas.create_oval(
-            center_x - radius,
-            center_y - radius,
-            center_x + radius,
-            center_y + radius,
-            fill=tk_color
-        )
+        if zone.color == "rainbow":
+            for i, color in enumerate(RAINBOW_COLORS):
+                canvas.create_arc(
+                    center_x - radius,
+                    center_y - radius,
+                    center_x + radius,
+                    center_y + radius,
+                    start= i * 60,
+                    extent=60,
+                    fill=color,
+                    style=tk.PIESLICE,
+                    outline=""
+                )
+        else:
+            tk_color = TK_COLORS.get(zone.color, "gray")
+            canvas.create_oval(
+                center_x - radius,
+                center_y - radius,
+                center_x + radius,
+                center_y + radius,
+                fill=tk_color
+            )
 
         # drawing zone name
         font_size: int = max(6, min(14, int(9 * scale / 100)))
@@ -138,23 +164,24 @@ def draw_map(map_data: MapData) -> None:
         drone_number_id = canvas.create_text(
             drone_x,
             drone_y,
-            text="1",
+            text=str(d),
             fill="white",
             font=("Arial", 9, "bold")
         )
 
         drone_canvas_ids[d] = (drone_id, drone_number_id)
-    
 
-    paths = find_paths(map_data)
-    path = paths[1]
+    def move_drone(
+        drone_number: int,
+        path: list[str],
+        position: int,
+        step: int
+        ) -> None:
 
-    steps = 42
-
-    def move_drone(drone_number,path, position, step):
+        # print(f"move_drone called: drone_number={drone_number}, step={step}")
         drone_canvas_id, drone_number_canvas_id = drone_canvas_ids[drone_number]
 
-        # Get the current and next zones
+        # # Get the current and next zones
         current_zone = map_data.zones[path[position]]
         next_zone = map_data.zones[path[position + 1]]
 
@@ -171,25 +198,32 @@ def draw_map(map_data: MapData) -> None:
                 (next_x, next_y),
                 t
             )
-
+        
             # Move the drone
             canvas.coords(
-                drone_id,
+                drone_canvas_id,
                 x - drone_radius,
                 y - drone_radius,
                 x + drone_radius,
                 y + drone_radius
-            )
+            ) 
 
             # Move the drone number
-            canvas.coords(drone_number_id, x, y)
+            canvas.coords(drone_number_canvas_id, x, y)
 
             if step < steps:
-                canvas.after(10, move_drone, path, position, step + 1)
+                canvas.after(10, move_drone, drone_number, path, position, step + 1)
 
             elif position + 1 < len(path) - 1:
-                canvas.after(10, move_drone, path, position + 1, 0)
+                canvas.after(10, move_drone, drone_number, path, position + 1, 0)
 
-    canvas.after(1000, move_drone, path, 0, 0)    
+    
+    for d_number in range(1, map_data.nb_drones + 1):
+        path = paths[d_number]
+        delay: float = 1000 + (d_number - 1) * 700
+        canvas.after(delay, move_drone, d_number, path, 0, 0)
+
+    # print("number of paths:", len(set(tuple(p) for p in paths.values())))
+    # print("number of assigned drones:", len(paths)) 
     # display the window and waiting for operation
     root.mainloop()

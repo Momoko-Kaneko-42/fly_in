@@ -1,12 +1,19 @@
 import sys
 from parse_map import parse_file, ParseError
+from find_path import find_paths
 from draw_map import draw_map
+from run_drones import assign_paths
+
+def visualize(map_data:MapData) -> None:
+    all_paths: list[list[str]] = find_paths(map_data)
+    paths: dict[int,list[str]] = assign_paths(all_paths, map_data.nb_drones)
+    draw_map(map_data, paths)
 
 
 def main() -> None:
     try:
         map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/challenger/01_the_impossible_dream.txt")
-        draw_map(map_data)
+        visualize(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

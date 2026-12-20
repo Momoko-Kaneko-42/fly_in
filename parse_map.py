@@ -23,6 +23,7 @@ ALLOWED_COLORS: set[str] = {
     "black",
     "darkred",
     "violet",
+    "lime",
 }
 
 @dataclass

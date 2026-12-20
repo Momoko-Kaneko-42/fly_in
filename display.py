@@ -6,13 +6,36 @@ COLOR_CODES: dict[str, str] = {
     "magenta": "\033[35m",
     "cyan": "\033[36m",
     "white": "\033[37m",
+    "purple": "\033[38;5;129m",
+    "orange": "\033[38;5;208m",
+    "maroon": "\033[38;5;1m",
+    "darkred": "\033[38;5;88m",
+    "crimson": "\033[38;5;160m",
+    "violet": "\033[38;5;93m",
+    "lime": "\033[38;5;118m",
 }
+
+RAINBOW_CODES = [
+    "\033[31m",  # red
+    "\033[33m",  # yellow
+    "\033[32m",  # green
+    "\033[36m",  # cyan
+    "\033[34m",  # blue
+    "\033[35m",  # magenta
+]
 
 RESET = "\033[0m"
 
 def colorize(text: str, color: str | None) -> str:
     if color is None:
         return text
+
+    if color == "rainbow":
+        result = ""
+        for i, char in enumerate(text):
+            code = RAINBOW_CODES[i % len(RAINBOW_CODES)]   
+            result += f"{code}{char}"
+        return f"{result}{RESET}"
 
     code = COLOR_CODES.get(color)
     if code is None:
@@ -28,7 +51,10 @@ def display_turn(
     output: list[str] = []
 
     for item in turn_output:
-        drone, zone_name = item.split("-")
+        # drone, zone_name = item.split("-")
+        parts = item.split("-")
+        drone = parts[0]
+        zone_name = parts[-1]
         zone = zones[zone_name]
         colored_zone = colorize(zone_name, zone.color)
         output.append(f"{drone}-{colored_zone}")
