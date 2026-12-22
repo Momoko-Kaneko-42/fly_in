@@ -12,7 +12,7 @@ def visualize(map_data:MapData) -> None:
 
 def main() -> None:
     try:
-        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/challenger/01_the_impossible_dream.txt")
+        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/easy/02_simple_fork.txt")
         visualize(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)

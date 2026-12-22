@@ -7,7 +7,7 @@ from run_drones import init_positions, init_zone_counts,init_moving,init_link_co
 
 def  main() -> None:
     try:
-        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/medium/03_priority_puzzle.txt")
+        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/easy/02_simple_fork.txt")
         graph = build_graph(map_data)
         turn_outputs: list[list[str]] = run_drones(map_data)
         total_turns:int = len(turn_outputs)
