@@ -1,11 +1,9 @@
 from parse_map import MapData
-from graph import build_graph
-from find_path import find_paths, find_path
+from find_path import find_paths
 from display import colorize, display_turn
 
-# positionsを初期化。
+# initialize positions
 def init_positions(map_data: MapData) -> dict[int, int]:
-    # positions: dict[int, int] = {}
     positions: dict[int, int] = {}
     
     for drone_id in range(1, map_data.nb_drones + 1):
@@ -13,7 +11,7 @@ def init_positions(map_data: MapData) -> dict[int, int]:
 
     return positions
 
-# zone_countを初期化
+# initialize zone_count
 def init_zone_counts(map_data: MapData) -> dict[str, int]:
     zone_counts: dict[str, int] = {}
     for zone_name in map_data.zones:
@@ -23,7 +21,7 @@ def init_zone_counts(map_data: MapData) -> dict[str, int]:
 
     return zone_counts
 
-# movingを初期化
+# initialize moving
 def init_moving(map_data: MapData) -> dict[int, int]:
     moving: dict[int, int] = {}
 
@@ -32,7 +30,7 @@ def init_moving(map_data: MapData) -> dict[int, int]:
 
     return moving
 
-# link_countsを初期化
+# initialize link_counts
 def init_link_counts(map_data: MapData) -> dict[tuple[str, str], int]:
     link_counts: dict[tuple[str, str], int] = {}
     
@@ -43,7 +41,7 @@ def init_link_counts(map_data: MapData) -> dict[tuple[str, str], int]:
     return link_counts
 
 
-# (zone_a, zone_b)の接続路の最大容量を取得する関数
+# get max_link_capacity(zone_a, zone_b)
 def get_link_capacity(zone_a: str, zone_b: str, map_data: MapData) -> int | None:
     for connection in map_data.connections:
         if (connection.zone_a == zone_a and connection.zone_b == zone_b) or (connection.zone_a == zone_b and connection.zone_b == zone_a):

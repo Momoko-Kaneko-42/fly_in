@@ -30,6 +30,12 @@ MapData(
         Connection(zone_a='start', zone_b='waypoint1', max_link_capacity=1, line_no=9), 
         Connection(zone_a='waypoint1', zone_b='waypoint2', max_link_capacity=1, line_no=10)])
 
+graph={
+    'start': ['goal'], 
+    'waypoint1': [], 
+    'waypoint2': [], 
+    'goal': ['start']
+}
 
 # goalまでつながっているかチェックする関数（パーサーとは別に入れたい）
 # deque は標準ライブラリの汎用の両端キュー
@@ -76,3 +82,33 @@ def is_reachable(map_data: MapData) -> bool:
 ├── run_drones1210.py
 ├── run_single_drone.py
 └── test.txt
+
+テストに向けて　26/12/25
+fly_in/
+├── main.py
+├── parse_map.py
+├── graph.py
+├── find_path.py
+├── run_drones.py
+├── draw_map.py
+├── visualize.py
+├── Makefile
+├── requirements.txt
+└── tests/
+    ├── test_parse_map.py
+    ├── test_graph.py
+    ├── test_find_path.py
+    └── test_run_drones.py
+
+
+＜pytest＞
+def test_parse_normal_map(tmp_path):
+    ...
+
+
+def test_parse_map_without_start(tmp_path):
+    ...
+
+
+def test_parse_map_without_goal(tmp_path):
+    ...

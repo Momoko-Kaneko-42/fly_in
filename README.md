@@ -3,7 +3,7 @@
 # Fly-in
 
 ## index
-    Description
+    [Description](## Description)
     Instruction
     Resource
     
@@ -12,11 +12,33 @@
 どの経路をどのドローンに使わせると全員が最も早く到着するかという最適化問題を解決し、シミュレーションの視覚的なフィードバックを提供する。
 
 ## Instruction
+依存関係のインストール
+```
+make install
+```
 
 実行方法
 ```
-make
+make run MAP=maps/easy/linear_path.txt(file path)
 ```
+メインスクリプトをデバッグモードで実行する。
+```
+make debug MAP=maps/easy/linear_path.txt(file path)
+```
+一時ファイルを削除する。
+```
+make clean
+```
+
+flake8とmypyを実行する
+```
+make lint
+
+make lint-strict
+```
+
+
+
 
 1. 　与えられたmap.txtを１行ずつ読み、コメントや空行を飛ばし、種別ごとの生のdicrへ変換する。エラー時は行番号付きで例外を出す。
 
@@ -55,7 +77,7 @@ make
     
     (3)goalについたら、どこから来たかの記録をgoalからstartへとたどりつつリストにし、最後に逆順にする。
     
-    注意点・find_path が返す最短経路は、「何ターンで着くか」で最短とは限らない。
+    注意点・が返す最短経路は、「何ターンで着くか」で最短とは限らない。
     今のBFSは、ゾーンの数が少ない経路を探す。
     制限ゾーンを通る近道より、普通のゾーンだけを通る遠回りのほうが速い場合がある。
 
@@ -87,7 +109,7 @@ make
         2: ["start", "A", "C", "goal"],
         3: ["start", "A", "B", "goal"],
         4: ["start", "A", "C", "goal"],
-        5:["start", "A", "B", "goal"]
+        5: ["start", "A", "B", "goal"]
         ]
     
     ```
@@ -118,14 +140,45 @@ make
 
 ```
 
-
  上記のように実行した時には、ターミナルにゾーンを色分けした文字で１ターン一行で出力している。アニメーションにする場合、
 '''
 python visualize.py map.txt
 '''
 とすると、ウィンドウが開き、番号のついたドローンが経路を移動する様子を見ることができるようにした。
 
+10. pytestのテストコードをつくり、以下の関数のテストケースをテストした。
+(1)parse.py 
+・正常なマップを読み込める
+・start/goalがない
+・座標が不正
+・重複したゾーン名
+・不正な接続先
 
+(2)graph.py
+・接続関係が正しい
+・blocked zoneを通らない
+・孤立したゾーンがある
+
+(3)find_path.py
+・最短経路が見つかる
+・同じ最短コストの経路が複数ある
+・restircted zoneのコストが反映される
+・blocked zoneを避ける
+・ゴールに到達できない
+・循環する接続がある
+
+(4)run_drones.py
+・１台のドローン
+・複数台のドローン
+・zone_capacity
+・link_capacity
+・restricted zoneの移動時間
+・到着できないケース
+
+(5)assign_paths.py /出力関係
+・経路を複数のドローンに割り当てる
+・ドローン数と経路数が異なる
+・色付き出力が正しい
 
 
 ### Algorithm

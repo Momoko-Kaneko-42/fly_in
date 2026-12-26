@@ -34,6 +34,7 @@ def is_reachable(map_data: MapData) -> bool:
         # neighbors[c.zone_b].append(c.zone_a)  # 双方向なので両側に追加
 
     graph = build_graph(map_data)
+    print(f"{graph}")
     visited = {map_data.start}
     queue = deque([map_data.start])
     while queue:

@@ -1,6 +1,6 @@
 from parse_map import MapData
 from graph import build_graph
-from find_path import find_paths, find_path
+from find_path import find_paths
 
 # positionsを初期化。
 def init_positions(paths: dict[int, list[str]]) -> dict[int, int]:

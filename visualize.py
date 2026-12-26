@@ -1,6 +1,8 @@
 import sys
-from parse_map import parse_file, ParseError
+from main import get_map
+from parse_map import parse_file, ParseError, MapData
 from find_path import find_paths
+from graph import is_reachable
 from draw_map import draw_map
 from run_drones import assign_paths
 
@@ -12,7 +14,11 @@ def visualize(map_data:MapData) -> None:
 
 def main() -> None:
     try:
-        map_data = parse_file("/Users/kanekomomoko/42/Cursus/fly_in_test/maps/easy/02_simple_fork.txt")
+        map_file: str = get_map(sys.argv)
+        map_data = parse_file(map_file)
+        if not is_reachable(map_data):
+                print("Error: No path from start to goal.", file=sys.stderr)
+                sys.exit(1)
         visualize(map_data)
     except ParseError as e:
         print(f"Error: {e}", file=sys.stderr)

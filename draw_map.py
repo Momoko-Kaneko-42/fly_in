@@ -1,6 +1,7 @@
 import tkinter as tk
 from parse_map import MapData, Zone
 from find_path import find_paths
+from graph import build_graph
 
 TK_COLORS = {
     "red": "red",
@@ -178,7 +179,6 @@ def draw_map(map_data: MapData, paths:dict[int, list[str]]) -> None:
         step: int
         ) -> None:
 
-        # print(f"move_drone called: drone_number={drone_number}, step={step}")
         drone_canvas_id, drone_number_canvas_id = drone_canvas_ids[drone_number]
 
         # # Get the current and next zones
@@ -223,7 +223,4 @@ def draw_map(map_data: MapData, paths:dict[int, list[str]]) -> None:
         delay: float = 1000 + (d_number - 1) * 700
         canvas.after(delay, move_drone, d_number, path, 0, 0)
 
-    # print("number of paths:", len(set(tuple(p) for p in paths.values())))
-    # print("number of assigned drones:", len(paths)) 
-    # display the window and waiting for operation
     root.mainloop()
