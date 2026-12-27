@@ -50,12 +50,12 @@
 
 - これから追加するテスト
 - 経路探索
-- [ ] find_paths.py：最短経路が見つかる
-- [ ] find_paths.py：同じ最短コストの経路が複数ある
-- [ ] find_paths.py：restricted zone のコストが反映される
-- [ ] find_paths.py： blockedを避ける
-- [ ] find_paths.py：ゴールに到達できない。？到達できない時はエラーメッセージを出して終了するので、どうテストする？
-- [ ] find_paths.py：循環する参照がある
+- [x] find_paths.py：最短経路が見つかる
+- [x] find_paths.py：同じ最短コストの経路が複数ある
+- [x] find_paths.py：restricted zone のコストが反映される
+- [x] find_paths.py： blockedを避ける
+- [x] find_paths.py：ゴールに到達できない。到達できない時はNoneを返して終了するので、assert paths is Noneで確かめる
+- [x] find_paths.py：循環する参照がある
 
 - ドローンのシミュレーション
 - [ ] run_drones.py：1台のドローン

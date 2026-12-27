@@ -78,7 +78,9 @@ def test_priority_paths(tmp_path):
     )
 
     expected_paths = [
-        ["start", "fast_junction", "fast_path", "merge_point", "goal"]
+        ["start", "fast_junction", "fast_path", "merge_point", "goal"],
+        ["start", "fast_junction", "normal_path2", "merge_point", "goal"],
+        ["start", "normal_path1" ,"normal_path2", "merge_point", "goal"]
     ]
         
     map_data: MapData = parse_file(str(map_file))
@@ -93,7 +95,7 @@ def test_resticted_costs(tmp_path):
     map_file.write_text(
         "nb_drones: 1\n"
         "start_hub: start 0 0\n"
-        "end_hub: end 4 0\n"
+        "end_hub: goal 4 0\n"
         "hub: A 1 1\n"
         "hub: B 2 1\n"
         "hub: C 3 1\n"
@@ -101,9 +103,9 @@ def test_resticted_costs(tmp_path):
         "connection: start-A\n"
         "connection: A-B\n"
         "connection: B-C\n"
-        "connection: C-end\n"
+        "connection: C-goal\n"
         "connection: start-R\n"
-        "connection: R-end\n"
+        "connection: R-goal\n"
     )
     expected_paths = [
         ["start", "R", "goal"]
@@ -146,18 +148,23 @@ def test_not_to_goal(tmp_path):
     map_file.write_text(
         "nb_drones: 4\n"
         "start_hub: start 0 0 [color=green]\n"
-        "hub: junction 1 0 [color=yellow max_drones=2]\n"
-        "hub: path_a 2 1 [color=blue]\n"
-        "hub: path_b 2 -1 [color=blue]\n"
-        "end_hub: goal 3 0 [color=red]\n"
-        "connection: start-junction [max_link_capacity=2]\n"
-        "connection: junction-path_a\n"
-        "connection: junction-path_b\n"
-        # "connection: path_a-goal\n"
-        # "connection: path_b-goal\n"
+        "hub: A 1 0 [color=yellow max_drones=2]\n"
+        "hub: B 2 0 [color=blue]\n"
+        "hub: block 2 1 [zone=blocked color=red]\n"
+        "hub: C 3 1 [color=blue]\n"
+        "end_hub: goal 4 0 [color=red]\n"
+        "connection: start-A [max_link_capacity=2]\n"
+        "connection: A-B\n"
+        "connection: B-block\n"
+        "connection: block-C\n"
+        "connection: C-goal\n"
         )
-    with pytest.raises(ParseError):
-        find_paths(str(map_file))
+    
+    map_data = parse_file(str(map_file))
+    # with pytest.raises(ParseError):
+    #     find_paths(map_data)
+    paths = find_paths(map_data)
+    assert paths is None
 
 
 # 循環する接続がある
@@ -165,8 +172,8 @@ def test_circular_map1(tmp_path):
     map_file = tmp_path / "circular_map1.txt"
     map_file.write_text(
         "nb_drones: 1\n"
-        "hub: start_hub start0 0\n"
-        "hub: end_hub goal 3 0\n"
+        "start_hub: start 0 0\n"
+        "end_hub: goal 3 0\n"
         "hub: A 1 1\n"
         "hub: B 1 -1\n"
         "connection: start-A\n"
@@ -176,7 +183,7 @@ def test_circular_map1(tmp_path):
     )
 
     expected_path = [
-        ["start", "A", "B", "goal"]
+        ["start", "A", "goal"]
     ]
 
     map_data: MapData = parse_file(str(map_file))
@@ -188,8 +195,8 @@ def test_circular_map2(tmp_path):
     map_file = tmp_path / "circular_map2.txt"
     map_file.write_text(
         "nb_drones: 1\n"
-        "hub: start_hub start 0 0\n"
-        "hub: end_hub  goal 4 0\n"
+        "start_hub: start 0 0\n"
+        "end_hub:  goal 4 0\n"
         "hub: A 1 0\n"
         "hub: B 2 1\n"
         "hub: C 2 -1\n"
@@ -203,7 +210,7 @@ def test_circular_map2(tmp_path):
     )
 
     expected_path = [
-        ["start", "A", "B", "goal"]
+        ["start", "A", "D", "goal"]
     ]
 
     map_data: MapData = parse_file(str(map_file))
