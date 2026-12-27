@@ -58,8 +58,8 @@
 - [x] find_paths.py：循環する参照がある
 
 - ドローンのシミュレーション
-- [ ] run_drones.py：1台のドローン
-- [ ] run_drones.py：複数台のドローン
+- [x] run_drones.py：1台のドローン
+- [x] run_drones.py：複数台のドローン
 - [ ] run_drones.py：zone_capability
 - [ ] run_drones.py：link_capability
 - [ ] run_drones.py：restricted zoneの移動時間（turn_outputsを見る）
@@ -70,7 +70,7 @@
 - [ ] assign_paths.py: 経路を複数のドローンに割り当てる
 - [ ] assign_paths.py: ドローン数と経路数が異なるケース
 - [ ] assign_paths.py: 色付き出力が正しい
-
+- [ ] main.py: 想定したターン数を出力しているか
 ## README と　レビューに向けての進捗
 - 設計上の判断とその理由
 - [ ] READMEのダイクストラの説明
