@@ -73,41 +73,73 @@ def test_missing_goal(tmp_path):
     with pytest.raises(ParseError):
         parse_file(str(map_file))
 
+
+
 # 異なるゾーンに同じ座標が振られていたらParseError
 def test_duplicate_coordinates(tmp_path):
     map_file = tmp_path / "duplicate_coordinates.txt"
     map_file.write_text(
-        "2\n"
-        "[start]\n"
-        "start 0 0\n"
-        "A 0 0\n"
-        "goal 2 2\n"
-        "[connections]\n"
-        "start-A\n"
-        "A-goal\n"
+        "nb_drones: 4\n"
+        "start_hub: start 0 0 [color=green]\n"
+        "hub: junction 1 0 [color=yellow max_drones=2]\n"
+        "hub: path_a 2 1 [color=blue]\n"
+        "hub: path_b 2 1 [color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-junction [max_link_capacity=2]\n"
+        "connection: junction-path_a\n"
+        "connection: junction-path_b\n"
+        "connection: path_a-goal\n"
+        "connection: path_b-goal\n"
     )
 
     with pytest.raises(ParseError):
         parse_file(str(map_file))
 
-# 座標が整数でない.小数もダメな仕様？
+
+# 座標が整数でない.
 def test_no_int_coordinates(tmp_path):
     map_file = tmp_path / "no_int_coordinates.txt"
     map_file.write_text(
-        "2\n"
-        "[start]\n"
-        "start 0 0\n"
-        "A 1.1 1\n"
-        "goal 2 2\n"
-        "[connections]\n"
-        "start-A\n"
-        "A-goal\n"
+        "nb_drones: 4\n"
+        "start_hub: start 0 0 [color=green]\n"
+        "hub: junction A1c 0 [color=yellow max_drones=2]\n"
+        "hub: path_a 2 1 [color=blue]\n"
+        "hub: path_b 2 -1 [color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-junction [max_link_capacity=2]\n"
+        "connection: junction-path_a\n"
+        "connection: junction-path_b\n"
+        "connection: path_a-goal\n"
+        "connection: path_b-goal\n"
     )
 
     with pytest.raises(ParseError):
         parse_file(str(map_file))
 
-# 座標がない
+
+# 座標が小数
+def test_no_int_coordinates(tmp_path):
+    map_file = tmp_path / "no_int_coordinates.txt"
+    map_file.write_text(
+        "nb_drones: 4\n"
+        "start_hub: start 0 0 [color=green]\n"
+        "hub: junction 1 0 [color=yellow max_drones=2]\n"
+        "hub: path_a 2 1 [color=blue]\n"
+        "hub: path_b 2.3 -1 [color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-junction [max_link_capacity=2]\n"
+        "connection: junction-path_a\n"
+        "connection: junction-path_b\n"
+        "connection: path_a-goal\n"
+        "connection: path_b-goal\n"
+    )
+
+    with pytest.raises(ParseError):
+        parse_file(str(map_file))
+
+
+
+# 座標がない(片方だけ)
 def test_without_coordinates(tmp_path):
     map_file = tmp_path / "incorrect_coords.txt"
     map_file.write_text(
@@ -126,6 +158,27 @@ def test_without_coordinates(tmp_path):
     with pytest.raises(ParseError):
         parse_file(str(map_file))
 
+
+# 座標がない
+def test_no_coordinates(tmp_path):
+    map_file = tmp_path / "no_coords.txt"
+    map_file.write_text(
+        "nb_drones: 4\n"
+        "start_hub: start     [color=green]\n"
+        "hub: junction 1 0 [color=yellow max_drones=2]\n"
+        "hub: path_a 2 1 [color=blue]\n"
+        "hub: path_b 2 -1 [color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-junction [max_link_capacity=2]\n"
+        "connection: junction-path_a\n"
+        "connection: junction-path_b\n"
+        "connection: path_a-goal\n"
+        "connection: path_b-goal\n"
+        )
+    with pytest.raises(ParseError):
+        parse_file(str(map_file))
+
+
 # 座標の数が多い
 def test_too_many_coordinates(tmp_path):
     map_file = tmp_path / "incorrect_coords.txt"
@@ -141,7 +194,7 @@ def test_too_many_coordinates(tmp_path):
         "connection: junction-path_b\n"
         "connection: path_a-goal\n"
         "connection: path_b-goal\n"
-        )
+    )
     with pytest.raises(ParseError):
         parse_file(str(map_file))
 

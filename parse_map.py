@@ -240,6 +240,12 @@ def parse_file(path: str) -> MapData:
                 zone = parse_zone(rest, line_no, is_endpoint=(kind != "hub"))
                 if zone.name in zones:
                     raise ParseError(line_no, f"duplicate zone: {zone.name!r}")
+                for existing_zone in zones.values():
+                    if existing_zone.x == zone.x and existing_zone.y == zone.y:
+                        raise ParseError(
+                            line_no,
+                            f"duplicate coordinates: ({zone.x}, {zone.y})"
+                        )
                 zones[zone.name] = zone
                 if kind == "start_hub":
                     if start is not None:
