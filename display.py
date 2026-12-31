@@ -57,7 +57,14 @@ def display_turn(
         zone_name = parts[-1]
         zone = zones[zone_name]
         colored_zone = colorize(zone_name, zone.color)
-        output.append(f"{drone}-{colored_zone}")
+        
+        if len(parts) == 3:
+            zone_name1 = parts[1]
+            zone1 = zones[zone_name1]
+            colored_zone1 = colorize(zone_name1, zone1.color)
+            output.append(f"{drone}-{colored_zone1}-{colored_zone}")
+        else:
+            output.append(f"{drone}-{colored_zone}")
 
     print(" ".join(output))
 

@@ -72,6 +72,15 @@ def start_move(
     capacity = map_data.zones[next_zone].max_drones
     link = tuple(sorted((current_zone, next_zone)))
     link_capacity = get_link_capacity(current_zone, next_zone, map_data)
+
+    # print(
+    #     "CAPACITY CHECK",
+    #     drone_id,
+    #     next_zone,
+    #     zone_counts[next_zone],
+    #     capacity
+    # )
+
     if link_capacity is None:
         return  # 接続路が存在しない場合は移動できない
 
@@ -82,10 +91,20 @@ def start_move(
             zone_counts[current_zone] -= 1
             zone_counts[next_zone] += 1
             link_counts[link] += 1
+
+            # print(
+            #    "CHECK",
+            #     drone_id,
+            #     next_zone,
+            #     map_data.zones[next_zone].zone_type
+            # )
             # movingを更新
             if map_data.zones[next_zone].zone_type == "restricted":
+                # print("START", drone_id, current_zone, next_zone, moving[drone_id], positions[drone_id])
                 moving[drone_id] = 1  # 制限区域に入る場合は2ターンかかる
+                # print("AFTER START", drone_id, moving[drone_id])
                 turn_output.append(f"D{drone_id}-{current_zone}-{next_zone}")
+                # print("TURN OUTPUT AFTER RESTRICTED", turn_output)
             else:
                 # 通常ゾーンはこのターン中に到着
                 positions[drone_id] += 1
@@ -102,12 +121,14 @@ def finish_move(
     paths: dict[int, list[str]],
     turn_output: list[str]
 ):
+    
     # 移動中でなければ何もしない
     if moving[drone_id] == 0:
         return 
 
     # movingを更新
     moving[drone_id] -= 1
+
 
     # まだ移動中なら、ここで終了
     if moving[drone_id] > 0:
@@ -136,6 +157,32 @@ def assign_paths(
         paths[drone_id] = all_paths[path_index]
         # 経路が見つからなかった場合は空のリストを割り当てなくていいのかな？
     return paths
+
+
+def can_leave_zone(
+    d1_id: int,
+    paths: dict[int, list[str]],
+    positions: dict[int, int],
+    zone_counts: dict[str, int],
+    map_data: MapData,
+) -> bool:
+
+    current_index = positions[d1_id]
+
+    if current_index >= len(paths[d1_id]) - 1:
+        return False
+
+    next_zone = paths[d1_id][current_index + 1]
+
+    capacity = map_data.zones[next_zone].max_drones
+
+    if capacity is None or zone_counts[next_zone] < capacity:
+        return True
+
+    return False
+
+
+
 
 def run_drones(map_data: MapData) -> list[list[str]]:
     # find_pathsを使って、各ドローンの移動経路を取得

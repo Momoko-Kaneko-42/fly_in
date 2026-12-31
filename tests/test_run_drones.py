@@ -122,23 +122,68 @@ def test_run_drones_output(tmp_path, capsys):
 
 
 # zone_capacity
-def test_zone_capacity(tmp_path):
+def test_zone_capacity(tmp_path, capsys):
     map_file = tmp_path / "check_zone_capacity.txt"
     map_file.write_text(
-        "nb_drones: 5\n"
+        "nb_drones: 2\n"
         "start_hub: start 0 0 [color=green]\n"
-        "hub: junction 1 0 [color=yellow max_drones=2]\n"
-        "hub: dead_end 1 1 [color=red]\n"
-        "hub: correct_path 2 0 [color=blue]\n"
-        "hub: intermediate 3 0 [color=blue]\n"
-        "end_hub: goal 4 0 [color=green]\n"
-        "connection: start-junction [max_link_capacity=2]\n"
-        "connection: junction-dead_end\n"
-        "connection: junction-correct_path\n"
-        "connection: correct_path-intermediate\n"
-        "connection: intermediate-goal\n"
+        "hub: waypoint1 1 0 [color=blue]\n"
+        "hub: waypoint2 2 0 [color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-waypoint1\n"
+        "connection: waypoint1-waypoint2\n"
+        "connection: waypoint2-goal\n"
     )
 
+    expected_outputs = [
+        ["D1-waypoint1"],
+        ["D1-waypoint2", "D2-waypoint1"],
+        ["D1-goal", "D2-waypoint2"],
+        ["D2-goal"]
+    ]
+
+    map_data: MapData = parse_file(str(map_file))
+    run_drones(map_data)
+    captured = capsys.readouterr()
+    output = re.sub(r"\x1b\[[0-9;]*m", "", captured.out)
+    actual_outputs = [
+        line.split()
+        for line in output.splitlines()
+    ]
+    assert actual_outputs == expected_outputs
+
+
+def test_restricted_zone_capacity(tmp_path, capsys):
+    map_file = tmp_path / "restricted_zone_capacity.txt"
+    map_file.write_text(
+        "nb_drones: 2\n"
+        "start_hub: start 0 0 [color=green]\n"
+        "hub: waypoint1 1 0 [color=blue]\n"
+        "hub: waypoint2 2 0 [zone=restricted color=blue]\n"
+        "end_hub: goal 3 0 [color=red]\n"
+        "connection: start-waypoint1\n"
+        "connection: waypoint1-waypoint2\n"
+        "connection: waypoint2-goal\n"
+    )
+
+    expected_outputs = [
+        ["D1-waypoint1"],
+        ["D1-waypoint1-waypoint2", "D2-waypoint1"],
+        ["D1-waypoint2", "D2-waypoint1-waypoint2"],
+        ["D1-goal", "D2-waypoint2"],
+        ["D2-goal"]
+    ]
+
+    map_data: MapData = parse_file(str(map_file))
+
+    run_drones(map_data)
+    captured = capsys.readouterr()
+    output = re.sub(r"\x1b\[[0-9;]*m", "", captured.out)
+    actual_outputs = [
+        line.split()
+        for line in output.splitlines()
+    ]
+    assert actual_outputs == expected_outputs
 # link_capacity
 # restricted zoneの移動時間を正しく表示できているか
 # 複数台が同時に到着するケース

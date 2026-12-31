@@ -65,7 +65,7 @@
 - [ ] run_drones.py：restricted zoneの移動時間（turn_outputsを見る）
 - [ ] run_drones.py：複数台が同時に到着するケース
 - [ ] run_drones.py：到着できないケース
-- [ ] run_drones.py：ゴールに到達できない
+
 - 出力関係
 - [ ] assign_paths.py: 経路を複数のドローンに割り当てる
 - [ ] assign_paths.py: ドローン数と経路数が異なるケース
@@ -82,3 +82,24 @@
 
 ## 未解決の問題
 - mypy --strict flake8
+- run_drones()のテスト中に、restricted zoneへの移動で問題発生。本当は、接続路への移動を開始して欲しいのに、zone_countsが更新されていない（埋まっていることになっている）ために、移動を開始できないことがわかった。
+到着の予約と、実際にゾーンを占有していることは分けて管理するように変更したいが、
+まずは、移動できるかを確認する方法として、
+1. 　移動先のゾーンに現在いるドローンをさがす。
+for other_id, position in positions.items():
+    current_zone = paths[other_id][position]
+
+    if current_zone == next_zone:
+        # このドローンは移動先のゾーンにいる
+        ...
+
+2.  そのドローンの次の移動先を見つける
+
+        すでにpositionが最後の場合は範囲外アクセスになるので、
+        if position < len(paths[other_id]) - 1:
+            next_next_zone = paths[other_id][position + 1]
+
+3. next_next_zoneに空きがあれば移動させられる
+        capacity = map_data.zones[next_next_zone].max_drones
+        link = tuple(sorted((next_zone, next_next_zone)))
+        link_capacity = get_link_capacity(next_zone, next_next_zone, map_data)
