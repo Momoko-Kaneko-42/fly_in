@@ -108,6 +108,9 @@ def start_move(
 
     # 移動先にいるドローンをさがす
     for other_id, position in positions.items():
+        if moving[other_id] > 0:
+            continue  # 移動中のドローンは無視
+        
         other_drone_current_zone = paths[other_id][position]
 
         if other_drone_current_zone == next_zone:
@@ -157,7 +160,11 @@ def start_move(
                 positions[drone_id] += 1
                 link_counts[link] -= 1  # 接続路の使用を解除
                 turn_output.append(f"D{drone_id}-{next_zone}")
-
+    else:
+        # 移動できない場合は、予約を取り消す
+        if departure_reservations.get(next_zone, 0) > 0:
+            departure_reservations[next_zone] -= 1
+        
     
 
 def finish_move(
